@@ -32,6 +32,14 @@
    "sha256": "169775b8694ff71cd68e2148fb41b9c5defd4e69e12eea03770abbd310c491c1",
    "w": 1024,
    "h": 714
+  },
+  {
+   "key": "slide-5",
+   "file": "/home/andrew/desc_out/awz.domains/shots/desc-shot--slide-5.png",
+   "bytes": 126195,
+   "sha256": "f3d90ee345821704658c723e16b4b0a2891bc6e3ef076a796c0bd4eb52b0105b",
+   "w": 1024,
+   "h": 714
   }
  ],
  "shots_source": "vector slides (bitrix-module-shots references/marketing-slide.md), 2026-11-28"
