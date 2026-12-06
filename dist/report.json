@@ -1,15 +1,16 @@
 {
   "success": true,
-  "requestId": "awz.domains-1795785438",
+  "requestId": "awz.domains-1796594335",
   "data": {
     "vulnerabilities": [],
-    "summary": "Обнаружено 0 уязвимостей в 0 файлах при анализе 55 файлов модуля awz.domains. Максимальная severity: none. Модуль использует безопасные паттерны: все входные точки экранированы htmlspecialcharsbx, контроллер domains.config.permissions/ajax.php имеет полный стек prefilters (Authentication + HttpMethod(POST) + Csrf), запросы к БД выполняются через ORM Bitrix\\Main\\Entity\\Result (безопасны) или CDatabase::RunSQLBatch с фиксированными SQL-файлами. Отклоненные сигналы реконфига: (1) Open Redirect signal на options.php:161 -- LocalRedirect($saveUrl.$resParams) не является уязвимостью; URL собирается из GetCurPage + htmlspecialcharsbx/$module_id/LANGUAGE_ID и константный параметр SAVED=Y с urlencode()-обвернутым внутренним сообщением об ошибке; LocalRedirect в Bitrix по умолчанию блокирует scheme-relative URL (//, javascript:). (2) Sink SQL на lib/access/handlers.php:15 и install/index.php:86/102 -- это получение Connection объекта и вызов ORM->exec()/RunSQLBatch; строки SQL формируются через SqlHelper::getInsertIgnore() или загружаются из фиксированных файлов access.sql/unaccess.sql, пользовательский ввод в запросы не попадает. (3) Sink OS command на lib/access/model/usermodel.php:25,59 -- exec() вызывается на объекте ORM Bitrix\\Main\\Entity\\Result, а не на системной оболочке; это финализация ORM-запроса, а не OS command execution.",
+    "summary": "Перепроверка модуля awz.domains версии 1.0.6 относительно последнего полного скана (версия 1.0.4, 0 уязвимостей). Изменения ограничены файлами options.php и install/version.php: в options.php добавлена проверка check_bitrix_sessid() перед сохранением настроек, вывод bitrix_sessid_post() в форме и обработка параметра SESS_ERR (сообщение об ошибке сессии из константного lang-ключа без пользовательского ввода). Проверка CSRF закрывает обработчик POST и не вводит новых sink'ов; остальные файлы модуля не менялись с предыдущего аудита, где recon (55 целевых файлов) и все сигналы (OS command в usermodel.php — ORM ->exec(), SQL в handlers.php/install/index.php — ORM-connection и RunSQLBatch с фиксированными файлами, Open Redirect в options.php — конструируемый из GetCurPage URL) были отклонены как безопасные по результатам трассировки. Обнаружено 0 уязвимостей при анализе 55 файлов модуля. Максимальная severity: none.",
     "scannedFiles": 55,
     "riskLevel": "none",
     "auditedFiles": [
+      "options.php",
+      "install/version.php",
       "install/components/domains.config.permissions/ajax.php",
       "lib/access/model/usermodel.php",
-      "options.php",
       "include/rewrite.php",
       "lib/App.php",
       "lib/City.php",
@@ -25,7 +26,6 @@
       "lib/access/custom/permissiondictionary.php",
       "lib/access/custom/roledictionary.php",
       "lib/access/model/basemodel.php",
-      "lib/access/model/usermodel.php",
       "lib/access/permission/permissiondictionary.php",
       "lib/access/permission/actiondictionary.php",
       "lib/access/permission/roleutil.php",
