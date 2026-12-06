@@ -61,6 +61,9 @@ $allFields = array_merge($boolFields, array_keys($selectFields), $textFields);
 // сохранение настроек
 $ibCreateErr = '';
 if ($request->getRequestMethod()==='POST' && $canEdit && $request->get('Update')==='Y') {
+    if (!check_bitrix_sessid()) {
+        LocalRedirect($saveUrl.'&SESS_ERR=1');
+    }
     $siteIds = [];
     $dbSites = SiteTable::getList(['select'=>['LID']]);
     while($site = $dbSites->fetch()){
@@ -217,6 +220,13 @@ if ($request->get('IBM_RES')==='1') {
         'HTML' => true,
     ]);
 }
+if ($request->get('SESS_ERR')==='1') {
+    $adminMsg .= CAdminMessage::ShowMessage([
+        'TYPE' => 'ERROR',
+        'MESSAGE' => Loc::getMessage('AWZ_DOMAINS_OPT_SESS_ERROR') ?: 'Ошибка сессии, настройки не сохранены',
+        'HTML' => true,
+    ]);
+}
 if ($adminMsg !== '') {
     echo '<div class="awz-domains-admin-msg" style="margin:10px 0;">'.$adminMsg.'</div>';
 }
@@ -369,6 +379,7 @@ function awzDomainsOptRow($f, $suffix, $siteId, $canEdit, $boolFields, $selectFi
     }
     </script>
     <form method="POST" action="<?=$saveUrl?>" id="FORMACTION">
+        <?=bitrix_sessid_post()?>
         <?
         // общие настройки
         $tabControl->BeginNextTab();
