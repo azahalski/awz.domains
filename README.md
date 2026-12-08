@@ -34,6 +34,80 @@
 - **Выше позиции в регионах** — региональные страницы с уникальными тегами и текстами продвигаются в своём городе
 - **Без программиста** — регионы, домены и данные настраиваются из админки
 
+### Для разработчиков
+
+Модуль расширяется событиями без правки ядра. Код размещается в `bitrix/php_interface/init.php`. Автозамена макросов в выводе страницы работает и без кода — события нужны для своих макросов, модификаторов и логики определения города.
+
+#### Свои макросы — событие onCollectMacros
+
+В обработчике возвращаются свои значения: ключ массива становится макросом `#AWZ_S_КЛЮЧ#`. Значения обработчика приоритетнее системных. В событии доступны `siteId`, `city` и `values`.
+
+```php
+\Bitrix\Main\EventManager::getInstance()->addEventHandler(
+    'awz.domains', 'onCollectMacros',
+    function(\Bitrix\Main\Event $event){
+        $event->addResult(new \Bitrix\Main\EventResult(
+            \Bitrix\Main\EventResult::SUCCESS,
+            ['DELIVERY' => 'Бесплатно от 5000 руб.']
+        ));
+    }
+);
+// макрос станет доступен как #AWZ_S_DELIVERY#
+```
+
+#### Свои модификаторы — событие onCollectModifiers
+
+Обработчик возвращает «имя => [функция, параметр используется]». Модификатор вызывается в макросе: `#AWZ_S_КЛЮЧ~имя~имя:параметр#`.
+
+```php
+\Bitrix\Main\EventManager::getInstance()->addEventHandler(
+    'awz.domains', 'onCollectModifiers',
+    function(\Bitrix\Main\Event $event){
+        $event->addResult(new \Bitrix\Main\EventResult(
+            \Bitrix\Main\EventResult::SUCCESS,
+            ['RUB' => [static fn($v) => $v.' руб.', false]]
+        ));
+    }
+);
+// использование: #AWZ_S_PRICE~RUB#
+```
+
+Встроенные модификаторы: `UPPER`, `LOWER`, `UCFIRST`, `LCFIRST`, `TRIM`, `TRANSLIT`, `PHONE`, `TEL`, `HTML`, `URLCODE`; с параметром: `DEFAULT:значение`, `PLURAL:товар|товара|товаров`, `TRUNCATE:N`, `DATE:формат`, `NUMBER:N`, `REPLACE:что|чем`, `WRAP:до|после`, `PART:N|разделитель`, `SEP:разделитель`. Пример цепочки: `#AWZ_S_NAME~UCFIRST~TRUNCATE:50#`.
+
+#### Свой код города по умолчанию — событие onCollectDefaultCode
+
+Срабатывает, когда город не определён (основной домен или www) и настройка «Код города по умолчанию» пуста. В событии приходят `siteId`, `host` и `subDomain`; обработчик возвращает код города строкой или массивом `['code' => 'msk']`.
+
+```php
+\Bitrix\Main\EventManager::getInstance()->addEventHandler(
+    'awz.domains', 'onCollectDefaultCode',
+    function(\Bitrix\Main\Event $event){
+        $event->addResult(new \Bitrix\Main\EventResult(
+            \Bitrix\Main\EventResult::SUCCESS,
+            ['code' => 'msk']
+        ));
+    }
+);
+```
+
+#### Замена макросов через API — без буфера вывода
+
+В HTML страницы модуль подставляет макросы сам. Для своей строки (шаблон, письмо, XML, интеграция) вызывайте замену напрямую:
+
+```php
+use Awz\Domains\Macros;
+
+$text = 'Доставка в #AWZ_S_CITY~UPPER#: #AWZ_S_PHONE#';
+echo Macros::replace($text); // замена макросов в переданной строке
+$values = Macros::getValues(); // все доступные значения макросов
+```
+
+Применить цепочку модификаторов к любому значению:
+
+```php
+echo \Awz\Domains\Modifier::apply('москва', ['ucfirst']); // Москва
+```
+
 <!-- desc-end -->
 
 ## Установка
